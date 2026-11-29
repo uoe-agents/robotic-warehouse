@@ -598,3 +598,20 @@ def test_reproducibility(env_0):
             assert np.array_equal(
                 pd1, pd2
             ), f"Player has delivered of env not identical for episode {i} with seed {seed}"
+
+
+@pytest.mark.parametrize("msg_bits", [0, 2])
+def test_dict_obs_matches_space(msg_bits):
+    env = gym.make(
+        "rware-tiny-2ag-v2",
+        msg_bits=msg_bits,
+        observation_type=ObservationType.DICT,
+    )
+    obs, _ = env.reset(seed=0)
+    obs, *_ = env.step(env.action_space.sample())
+
+    assert env.observation_space.contains(obs)
+    for agent_obs in obs:
+        for sensor in agent_obs["sensors"]:
+            assert ("local_message" in sensor) == (msg_bits > 0)
+    env.close()
